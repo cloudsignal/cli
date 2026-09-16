@@ -1,0 +1,46 @@
+# @cloudsignal/cli
+
+> Admin/ops CLI to manage MQTT access-control (ACL) policies and identity claims. NOT a library for app/SDK integration.
+
+## Building an app? Use a different package
+- To connect / publish / subscribe / receive, use @cloudsignal/mqtt-client (default export CloudSignalClient).
+- Feature SDKs (e.g. @cloudsignal/notifications) build on it and list @cloudsignal/mqtt-client as a peer dependency — install it alongside.
+- @cloudsignal/cli has NO client API, NO connect()/publish(). Do not import from it. It is a CLI binary only.
+
+## Install
+npm install -g @cloudsignal/cli   # or: npx @cloudsignal/cli <command>
+Binary: cloudsignal
+
+## Auth (operator, not MQTT client)
+- Browser-based OAuth/PKCE. The 3 MQTT SDK auth modes (IdP token / secret key / direct credentials) do NOT apply here.
+- cloudsignal login    — browser login, stores creds in ~/.cloudsignal/credentials.json (0600), auto-refreshed
+- cloudsignal whoami   — show email, org_id, token expiry
+- cloudsignal logout   — clear stored credentials
+- Env: CLOUDSIGNAL_HOME (config dir), CLOUDSIGNAL_API_URL (API override)
+
+## Commands
+acl get [--pretty] [--compact]                         — fetch org ACL policy as JSON (pretty on TTY, compact when piped)
+acl validate <file> [--local-only]                     — validate a policy file; nonzero exit on failure
+acl update <file> [--skip-local-validation] [--dry-run]— deploy a policy; --dry-run validates only
+acl simulate --user <id> --topic <t> --action <publish|subscribe> [--qos 0|1|2] [--client-id <id>] [--username <name>]
+user claims show <user> [--json]                       — show identity claims (user = UUID or mqtt_username)
+user claims set <user> <key=value>... [--json]         — merge key=value claim assignments
+user claims unset <user> <key> [--json]                — remove a single claim
+
+## ACL policy
+- Deployable policy requires version: "2" and default: "deny".
+- Claims are key/value attributes consumed by ACL `binding` rules.
+
+## Rules
+- Not for app/SDK integration — use @cloudsignal/mqtt-client for client work.
+- Do not import this package; invoke the `cloudsignal` binary (or npx).
+- Never put real keys/tokens in code/examples — use placeholders (sk_your_..., <token>). sk_ keys are server-side only.
+- Org id format: org_short_id (org_ + 12 chars), e.g. org_k7xm4pqr2n5t. No cloudsignal.com.
+
+## Hosts
+- Management API (CLI default, /v2/* routes): https://api.cloudsignal.app   (override with CLOUDSIGNAL_API_URL)
+- App MQTT SDKs (for reference, not this CLI):
+  - Browser/WebSocket broker: wss://connect.cloudsignal.app:18885/   (trailing slash required)
+  - Native MQTT-over-TLS broker: mqtts://connect.cloudsignal.app:8883
+  - Token service (/v2/tokens/*): https://auth.cloudsignal.app
+  - REST publish: https://rest-publisher.cloudsignal.app

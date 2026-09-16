@@ -1,0 +1,43 @@
+{
+  "name": "@cloudsignal/cli",
+  "version": "0.2.5",
+  "description": "CloudSignal CLI — manage MQTT access-control policies and identity claims",
+  "type": "module",
+  "bin": {
+    "cloudsignal": "dist/bin.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "PROMPT.md",
+    "llms.txt"
+  ],
+  "homepage": "https://cloudsignal.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cloudsignal/cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cloudsignal/cli/issues"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build && bash ../scripts/check-publish-safe.sh ."
+  },
+  "dependencies": {
+    "commander": "^13.1.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0",
+    "@types/node": "^22.0.0"
+  }
+}
